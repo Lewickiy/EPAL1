@@ -5,6 +5,7 @@ The project generates a single export-ready standard EPAL 1 Euro Pallet through 
 The pallet follows the EPAL 1 standard: five lengthwise top deck boards, three transverse intermediate stringers, three lengthwise bottom deck boards and nine support blocks arranged in a 3×3 grid. The origin point sits at the centre of the bottom surface, ensuring the pallet rests exactly on the warehouse floor plane (Z = 0).
 
 All dimensions in the JSON/YAML configuration are millimetres.
+![EPAL 1](resources/pallet_render.png)
 
 ## Run from PyCharm / Blender
 
