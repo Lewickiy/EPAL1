@@ -3,7 +3,7 @@
 Creates fully procedural wood materials using ONLY Blender Shader Nodes:
 - Noise Texture
 - Voronoi Texture
-- Musgrave Texture
+- Noise Texture detail layers
 - Color Ramp
 - Bump
 - Principled BSDF
@@ -41,6 +41,8 @@ def create_wood_material(
     """
     if config is None:
         config = {}
+
+    rng = random.Random(seed)
 
     # ── Base colour ────────────────────────────────────────────────────────
     base_color = config.get("base_color", [0.45, 0.30, 0.18, 1.0])
@@ -174,9 +176,9 @@ def create_wood_material(
     # ── Colour variation via Hue/Saturation ─────────────────────────────────
     hue_sat = nodes.new("ShaderNodeHueSaturation")
     hue_sat.location = (300, 400)
-    hue_sat.inputs["Hue"].default_value = 0.5 + random.uniform(-color_variation, color_variation)
-    hue_sat.inputs["Saturation"].default_value = 1.0 + random.uniform(-color_variation * 0.5, color_variation * 0.5)
-    hue_sat.inputs["Value"].default_value = 1.0 + random.uniform(-color_variation * 0.3, color_variation * 0.3)
+    hue_sat.inputs["Hue"].default_value = 0.5 + rng.uniform(-color_variation, color_variation)
+    hue_sat.inputs["Saturation"].default_value = 1.0 + rng.uniform(-color_variation * 0.5, color_variation * 0.5)
+    hue_sat.inputs["Value"].default_value = 1.0 + rng.uniform(-color_variation * 0.3, color_variation * 0.3)
 
     # Re-route: mix_grain → color_ramp → hue_sat → bsdf
     # Break existing link and re-route
@@ -204,27 +206,30 @@ def create_wood_material(
     links.new(mix_bump.outputs["Result"], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # ── Musgrave for additional surface detail ──────────────────────────────
-    musgrave = nodes.new("ShaderNodeTexMusgrave")
-    musgrave.location = (-400, -200)
-    musgrave.inputs["Scale"].default_value = noise_scale * 3.0
-    musgrave.inputs["Detail"].default_value = 3.0
-    musgrave.inputs["Dimension"].default_value = 2.0 + (seed % 8) * 0.05
-    musgrave.inputs["Lacunarity"].default_value = 1.0 + (seed % 6) * 0.1
-    musgrave.musgrave_type = "FBM"
+    # ── Additional surface detail ───────────────────────────────────────────
+    # Blender 5.x no longer exposes ShaderNodeTexMusgrave.  A high-detail Noise
+    # Texture provides the same role here: deterministic fine variation that is
+    # mixed into roughness so used/damaged pallets do not look uniformly flat.
+    surface_detail = nodes.new("ShaderNodeTexNoise")
+    surface_detail.location = (-400, -200)
+    surface_detail.inputs["Scale"].default_value = noise_scale * 3.0
+    surface_detail.inputs["Detail"].default_value = 10.0
+    surface_detail.inputs["Roughness"].default_value = 0.55
+    surface_detail.inputs["Lacunarity"].default_value = 1.8 + (seed % 6) * 0.1
+    surface_detail.inputs["Distortion"].default_value = 0.2 + (seed % 8) * 0.03
 
-    tex_coord_musgrave = nodes.new("ShaderNodeTexCoord")
-    tex_coord_musgrave.location = (-600, -200)
-    links.new(tex_coord_musgrave.outputs["Object"], musgrave.inputs["Vector"])
+    tex_coord_surface_detail = nodes.new("ShaderNodeTexCoord")
+    tex_coord_surface_detail.location = (-600, -200)
+    links.new(tex_coord_surface_detail.outputs["Object"], surface_detail.inputs["Vector"])
 
-    # Mix musgrave into roughness for subtle variation
+    # Mix detail into roughness for subtle variation.
     mix_rough = nodes.new("ShaderNodeMix")
     mix_rough.location = (300, 0)
     mix_rough.data_type = "FLOAT"
     mix_rough.inputs["A"].default_value = roughness_base
     mix_rough.inputs["B"].default_value = min(1.0, roughness_base + 0.1)
     mix_rough.inputs["Factor"].default_value = 0.0
-    links.new(musgrave.outputs["Fac"], mix_rough.inputs["Factor"])
+    links.new(surface_detail.outputs["Fac"], mix_rough.inputs["Factor"])
     links.new(mix_rough.outputs["Result"], bsdf.inputs["Roughness"])
 
     return mat
