@@ -33,7 +33,7 @@ Four quality levels are generated in a single run:
 | `low` | 300 – 1 000 | `pallet_low.obj` | Large warehouse simulations |
 | `ultra_low` | 50 – 300 | `pallet_ultra_low.obj` | Massive digital twins, 10 000+ instances |
 
-Exported files are placed in the `output/` directory. Materials use fully procedural Cycles/EEVEE Principled BSDF shaders with Noise, Voronoi and Musgrave textures — no external images.
+Exported files are placed in the `output/` directory. Materials use fully procedural Cycles/EEVEE Principled BSDF shaders with Noise and Voronoi textures — no external images.
 
 ---
 
