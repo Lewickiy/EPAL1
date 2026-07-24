@@ -20,6 +20,9 @@ PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
+# Keep relative config/export/render paths anchored to the project root.
+os.chdir(PROJECT_ROOT)
+
 # Import Blender's Python API
 try:
     import bpy

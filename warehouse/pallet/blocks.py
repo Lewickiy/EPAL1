@@ -90,8 +90,8 @@ def create_blocks(
     Returns:
         List of created Blender objects.
     """
-    block_length = config["depth"]   # along pallet length (X) — 100mm
-    block_width = config["width"]    # along pallet width (Y) — 145mm
+    block_length = config["width"]   # along pallet length (X) — 145mm
+    block_width = config["depth"]    # along pallet width (Y) — 100mm
     block_height = config["height"]  # vertical (Z) — 78mm
     chamfer = config.get("chamfer", 0.0)
     rows = config.get("rows", 3)
@@ -110,7 +110,7 @@ def create_blocks(
     if rows == 1:
         x_positions = [0.0]
     else:
-        # Blocks are placed at: near left edge, center, near right edge
+        # Blocks are placed at the three transverse stringer positions.
         x_spacing = (pallet_length - block_length) / (rows - 1)
         x_positions = [-half_length + block_length / 2.0 + i * x_spacing for i in range(rows)]
 

@@ -2,7 +2,7 @@
 
 The project generates a single export-ready standard EPAL 1 Euro Pallet through the Blender Python API. No meshes, texture files or external images are imported — all geometry and materials are fully procedural. The generated scene contains only the pallet model.
 
-The pallet follows the EPAL 1 standard: five top deck boards, three longitudinal stringers, three bottom deck boards and nine support blocks arranged in a 3×3 grid. The origin point sits at the centre of the bottom surface, ensuring the pallet rests exactly on the warehouse floor plane (Z = 0).
+The pallet follows the EPAL 1 standard: five lengthwise top deck boards, three transverse intermediate stringers, three lengthwise bottom deck boards and nine support blocks arranged in a 3×3 grid. The origin point sits at the centre of the bottom surface, ensuring the pallet rests exactly on the warehouse floor plane (Z = 0).
 
 All dimensions in the JSON/YAML configuration are millimetres.
 
@@ -33,7 +33,7 @@ Four quality levels are generated in a single run:
 | `low` | 300 – 1 000 | `pallet_low.obj` | Large warehouse simulations |
 | `ultra_low` | 50 – 300 | `pallet_ultra_low.obj` | Massive digital twins, 10 000+ instances |
 
-Exported files are placed in the `output/` directory. Materials use fully procedural Cycles/EEVEE Principled BSDF shaders with Noise and Voronoi textures — no external images.
+Exported model files are placed in the root `exports/` directory. A preview render is written to the root `renders/` directory. Materials use fully procedural Cycles/EEVEE Principled BSDF shaders with Noise and Voronoi textures — no external images.
 
 ---
 
@@ -56,10 +56,10 @@ The generator creates a fully procedural model of a standard EPAL 1 four-way Eur
 
 | Component | Quantity | Dimensions (mm) | Notes |
 |-----------|----------|-----------------|-------|
-| Top deck boards | 5 | 145 / 100 × 800 × 22 | Outer-inner-outer width pattern |
-| Longitudinal stringers | 3 | 1 200 × 145 × 22 | Run full pallet length |
-| Bottom deck boards | 3 | 145 × 800 × 22 | Run across pallet width |
-| Support blocks | 9 | 145 × 100 × 78 | 3×3 grid, chamfered edges |
+| Top deck boards | 5 | 1 200 × 145 / 100 × 22 | Lengthwise deck boards across the 800 mm width |
+| Intermediate stringers | 3 | 145 × 800 × 22 | Transverse boards aligned with the 3 block rows |
+| Bottom deck boards | 3 | 1 200 × 145 × 22 | Lengthwise lower boards aligned with block columns |
+| Support blocks | 9 | 145 × 100 × 78 | 3×3 grid, 145 mm along length and 100 mm across width |
 
 Block layout (top view):
 
@@ -152,7 +152,8 @@ Default configuration is loaded from `config/pallet_config.json`:
             "length": 1200,
             "width": 800,
             "height": 144
-        }
+        },
+        "export_path": "exports"
     }
 }
 ```
@@ -166,5 +167,5 @@ All generation operations execute in strict order with detailed logging:
 ```
 Loading Configuration → Parameters Validation → Geometry Generation →
 Geometry Validation → Material Generation → Material Validation →
-LOD Generation → Export → Export Validation → Scene Cleaning
+LOD Generation → Export to exports/ → Export Validation → Render to renders/ → Scene Cleaning
 ```

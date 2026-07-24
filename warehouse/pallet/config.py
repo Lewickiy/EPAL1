@@ -145,7 +145,7 @@ class PalletConfig:
     material: Dict[str, Any] = field(default_factory=dict)
 
     # Export settings
-    export_path: str = "output"
+    export_path: str = "exports"
     export_formats: list = field(default_factory=lambda: ["blend", "fbx", "obj"])
 
     # Scene settings
@@ -250,7 +250,7 @@ class PalletConfig:
             bottom_boards=data.get("bottom_boards", {}),
             blocks=data.get("blocks", {}),
             material=data.get("material", {}),
-            export_path=data.get("export_path", "output"),
+            export_path=data.get("export_path", "exports"),
             export_formats=data.get("export_formats", ["blend", "fbx", "obj"]),
             clean_scene=data.get("clean_scene", True),
             verbose=data.get("verbose", True),

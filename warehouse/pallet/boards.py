@@ -75,8 +75,8 @@ def create_top_boards(
 ) -> List[bpy.types.Object]:
     """Create the top deck boards.
 
-    Board long dimension runs along pallet width (Y-axis).
-    Boards are distributed along the pallet length (X-axis).
+    Board long dimension runs along pallet length (X-axis).
+    Boards are distributed across the pallet width (Y-axis).
 
     Args:
         config: Top boards configuration dict.
@@ -98,35 +98,33 @@ def create_top_boards(
 
     boards = []
 
-    # Calculate positions along pallet length (X-axis)
-    # Centre of pallet is at X=0, Y=0
-    half_length = pallet_length / 2.0
-
-    # Total board width along X
+    # Calculate positions across pallet width (Y-axis).
+    # The five EPAL 1 top deck boards run in the 1200 mm direction; their
+    # 145/100/145/100/145 mm widths are laid out across the 800 mm width.
+    half_width = pallet_width / 2.0
     total_board_width = sum(widths)
-    total_gap = pallet_length - total_board_width
+    total_gap = pallet_width - total_board_width
     gap_count = count + 1  # gaps between boards + outer gaps
     gap = total_gap / gap_count if gap_count > 0 else 0.0
 
-    # Z position: top of pallet minus half thickness
-    # pallet_height is from Z=0 upward
+    # Z position: top of pallet minus half thickness.
     z_pos = pallet_height - thickness / 2.0
 
-    x_cursor = -half_length + gap
+    y_cursor = -half_width + gap
     for i in range(count):
         w = widths[i]
-        x_center = x_cursor + w / 2.0
+        y_center = y_cursor + w / 2.0
 
         board = create_board(
             name=f"TopBoard_{i:02d}",
-            length=w,        # X-axis — board width
-            width=pallet_width,  # Y-axis — board span across pallet width
-            thickness=thickness,  # Z-axis
-            location=(x_center, 0.0, z_pos),
+            length=pallet_length,  # X-axis — full 1200 mm pallet length
+            width=w,              # Y-axis — individual deck-board width
+            thickness=thickness,
+            location=(0.0, y_center, z_pos),
             chamfer_size=chamfer,
         )
         boards.append(board)
-        x_cursor += w + gap
+        y_cursor += w + gap
 
     return boards
 
@@ -141,8 +139,8 @@ def create_stringers(
 ) -> List[bpy.types.Object]:
     """Create intermediate longitudinal stringers.
 
-    Stringers run along the pallet length (X-axis).
-    Distributed along the pallet width (Y-axis).
+    Stringers run across the pallet width (Y-axis).
+    Distributed along the pallet length (X-axis) over the three block rows.
 
     Args:
         config: Stringers configuration dict.
@@ -161,25 +159,25 @@ def create_stringers(
 
     stringers = []
 
-    half_width = pallet_width / 2.0
+    half_length = pallet_length / 2.0
 
     # Z position: bottom_boards + blocks + stringer/2
     z_pos = bottom_thickness + block_height + thickness / 2.0
 
-    # Distribute stringers evenly along Y
+    # Distribute stringers along X to align with the three block rows.
     if count == 1:
-        y_positions = [0.0]
+        x_positions = [0.0]
     else:
-        spacing = (pallet_width - board_width) / (count - 1)
-        y_positions = [-half_width + board_width / 2.0 + i * spacing for i in range(count)]
+        spacing = (pallet_length - board_width) / (count - 1)
+        x_positions = [-half_length + board_width / 2.0 + i * spacing for i in range(count)]
 
-    for i, y_pos in enumerate(y_positions):
+    for i, x_pos in enumerate(x_positions):
         stringer = create_board(
             name=f"Stringer_{i:02d}",
-            length=pallet_length,   # X-axis — full pallet length
-            width=board_width,      # Y-axis
-            thickness=thickness,    # Z-axis
-            location=(0.0, y_pos, z_pos),
+            length=board_width,     # X-axis — transverse board width
+            width=pallet_width,     # Y-axis — full 800 mm pallet width
+            thickness=thickness,
+            location=(x_pos, 0.0, z_pos),
             chamfer_size=0.0,
         )
         stringers.append(stringer)
@@ -195,8 +193,8 @@ def create_bottom_boards(
 ) -> List[bpy.types.Object]:
     """Create the bottom deck boards.
 
-    Bottom boards run along pallet width (Y-axis).
-    Distributed along the pallet length (X-axis).
+    Bottom boards run along pallet length (X-axis).
+    Distributed across the pallet width (Y-axis).
 
     Args:
         config: Bottom boards configuration dict.
@@ -214,25 +212,25 @@ def create_bottom_boards(
 
     boards = []
 
-    half_length = pallet_length / 2.0
+    half_width = pallet_width / 2.0
 
     # Z position: bottom of pallet (Z=0) + half thickness
     z_pos = thickness / 2.0
 
-    # Distribute boards evenly along X
+    # Distribute bottom deck boards across Y, aligned with the block columns.
     if count == 1:
-        x_positions = [0.0]
+        y_positions = [0.0]
     else:
-        spacing = (pallet_length - board_width) / (count - 1)
-        x_positions = [-half_length + board_width / 2.0 + i * spacing for i in range(count)]
+        spacing = (pallet_width - board_width) / (count - 1)
+        y_positions = [-half_width + board_width / 2.0 + i * spacing for i in range(count)]
 
-    for i, x_pos in enumerate(x_positions):
+    for i, y_pos in enumerate(y_positions):
         board = create_board(
             name=f"BottomBoard_{i:02d}",
-            length=board_width,     # X-axis
-            width=pallet_width,     # Y-axis — full pallet width
-            thickness=thickness,    # Z-axis
-            location=(x_pos, 0.0, z_pos),
+            length=pallet_length,   # X-axis — full 1200 mm pallet length
+            width=board_width,      # Y-axis — individual bottom-board width
+            thickness=thickness,
+            location=(0.0, y_pos, z_pos),
             chamfer_size=chamfer,
         )
         boards.append(board)
