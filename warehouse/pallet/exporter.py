@@ -110,7 +110,7 @@ def export_obj(
 
 def export_all_formats(
     objects: List[bpy.types.Object],
-    export_dir: str = "output",
+    export_dir: str = "exports",
     formats: Optional[List[str]] = None,
     quality_suffix: str = "",
 ) -> List[str]:
@@ -164,3 +164,56 @@ def validate_export(filepath: str) -> bool:
     if not os.path.exists(filepath):
         return False
     return os.path.getsize(filepath) > 0
+
+
+def render_preview(
+    objects: List[bpy.types.Object],
+    render_dir: str = "renders",
+    filename: str = "pallet_render.png",
+    resolution: int = 1400,
+) -> str:
+    """Render a preview image of the generated pallet to the project render folder.
+
+    Args:
+        objects: Pallet objects to render.
+        render_dir: Output directory for render images.
+        filename: Render image filename.
+        resolution: Square render resolution in pixels.
+
+    Returns:
+        Absolute path to the rendered PNG file.
+    """
+    render_dir = ensure_export_dir(render_dir)
+    filepath = os.path.join(render_dir, filename)
+
+    # Add a simple studio setup that does not become part of model exports because
+    # rendering runs after export and the scene is cleaned afterwards.
+    bpy.ops.object.light_add(type="AREA", location=(0.0, -2.2, 2.6))
+    light = bpy.context.active_object
+    light.name = "PalletRender_KeyLight"
+    light.data.energy = 450
+    light.data.size = 4.0
+
+    bpy.ops.object.camera_add(location=(1.65, -1.45, 0.95), rotation=(1.1, 0.0, 0.82))
+    camera = bpy.context.active_object
+    bpy.context.scene.camera = camera
+
+    # Aim the camera at the pallet centre.
+    import mathutils
+
+    target = mathutils.Vector((0.0, 0.0, 0.072))
+    direction = target - camera.location
+    camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 64
+    scene.render.resolution_x = resolution
+    scene.render.resolution_y = resolution
+    scene.render.filepath = filepath
+    scene.view_settings.view_transform = "Filmic"
+    scene.view_settings.look = "Medium High Contrast"
+    scene.world.color = (1.0, 1.0, 1.0)
+
+    bpy.ops.render.render(write_still=True)
+    return filepath

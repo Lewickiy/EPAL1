@@ -24,7 +24,7 @@ from warehouse.pallet.blocks import create_blocks
 from warehouse.pallet.materials import create_wood_material
 from warehouse.pallet.lod import apply_lod_to_objects, get_polygon_targets
 from warehouse.pallet.optimizer import optimize_for_mass_generation
-from warehouse.pallet.exporter import export_all_formats, validate_export
+from warehouse.pallet.exporter import export_all_formats, render_preview, validate_export
 
 
 class EuroPallet:
@@ -288,6 +288,14 @@ class EuroPallet:
         self._log_success()
         return exported
 
+    def step_render(self, objects: List[bpy.types.Object]) -> str:
+        """Render a preview image to the root renders directory."""
+        self._log("Rendering preview...")
+        filepath = render_preview(objects, render_dir="renders")
+        self._log(f"  Rendered: {filepath}")
+        self._log_success()
+        return filepath
+
     def step_validate_export(self, exported_files: List[str]):
         """Step 9: Validate exported files."""
         self._log("Export validation...")
@@ -354,6 +362,10 @@ class EuroPallet:
             self._log_separator()
             self.step_validate_export(exported_files)
 
+            # Render preview to root renders/ directory
+            self._log_separator()
+            render_file = self.step_render(lod_variants["high"])
+
             # Step 10: Clean scene
             self._log_separator()
             self.step_clean_scene()
@@ -368,6 +380,7 @@ class EuroPallet:
                 "objects": len(self.all_objects),
                 "lod_variants": list(lod_variants.keys()),
                 "exported": exported_files,
+                "rendered": render_file,
                 "elapsed": elapsed,
             }
 
