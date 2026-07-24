@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+
+# Blender
+*.blend1
+*.blend2
+
+# Output
+output/
+
+# OS
+.DS_Store
+Thumbs.db
